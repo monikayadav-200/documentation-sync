@@ -16,8 +16,8 @@ dependency; each item identifies its prerequisites.
 4. **Generate the initial summary.** Run the same command maintainers will
    use locally and inspect the resulting document.
    Prerequisites: sample metadata and generator.
-5. **Add GitHub Actions synchronization.** On relevant branch pushes, run the
-   generator and commit only a changed summary; report failures.
+5. **Add agentic SDLC orchestration.** Trigger on metadata pushes to `master`
+   and labeled issues; delegate the stages and propose a PR using safe outputs.
    Prerequisites: generator and initial summary.
 6. **Document usage and limitations.** Explain setup, local commands,
    permissions, troubleshooting, and expected `Not Found` behavior.
@@ -26,15 +26,14 @@ dependency; each item identifies its prerequisites.
    clarity, duplication, and dependency safety. Run the tests and check the
    generated document against the requirements.
    Prerequisites: implementation, workflow, and usage documentation.
-8. **Create and verify the GitHub pull request.** Push a branch, run the
-   workflow in the actual repository, and prepare the requested PR summary,
-   file-by-file changes, test evidence, limitations, and reviewer checklist.
-   Include a changelog entry.
-   Prerequisites: successful review and verification, a GitHub repository,
-   appropriate permissions, and human approval to publish.
+8. **Create and verify a GitHub pull request.** The orchestrator prepares the
+   requested PR sections after successful review and verification. A human
+   reviews and merges the PR.
+   Prerequisites: repository credentials, Actions permissions, and successful
+   workflow execution.
 
 ## Blocked work
 
-The GitHub-hosted workflow run and pull request are blocked until a GitHub
-repository and the necessary permissions are available. Local implementation
-and tests do not depend on them.
+Live agentic workflow verification is blocked until the workflow is on the
+default branch and the necessary Copilot credential and Actions permissions are
+configured. Local generator tests and workflow compilation can run beforehand.

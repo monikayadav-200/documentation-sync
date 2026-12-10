@@ -2,10 +2,10 @@
 
 ## Overview
 
-A Python command reads a small JSON metadata file and generates a dedicated
-Markdown summary. The same command runs locally and in GitHub Actions. On
-relevant pushes, the workflow commits the summary back to the source branch if
-it has changed.
+A Python command generates a Markdown summary from JSON metadata. A GitHub
+Agentic Workflow orchestrates SDLC specialists for metadata changes on
+`master` and for issues labeled `sdlc`. Successful runs propose changes in a
+PR; a human reviews and merges it.
 
 ## Components
 
@@ -14,37 +14,27 @@ it has changed.
 | `project-metadata.json` | Stores the name, description, and version to publish. |
 | Python generator | Validates metadata, renders the summary, and writes it locally. |
 | `docs/project-summary.md` | Contains the generated, human-readable summary. |
-| GitHub Actions workflow | Runs the generator on relevant branch pushes and commits the changed summary. |
-| Workflow commit script | Stages and pushes the generated summary, or skips the commit if it is unchanged. |
+| Agentic workflow and orchestrator | Dispatches SDLC stages and requests a PR or reports a blocker through safe outputs. |
+| Specialist agents | Produce requirements, architecture, design review, plan, implementation, review, verification, and PR description. |
 | Tests | Verify generation, validation, repeatability, and relevant workflow behavior. |
 
 ## Data flow
 
 ```text
-Maintainer edits project-metadata.json
-                |
-                v
-       Push to a repository branch
-                |
-                v
-  GitHub Actions checks out that branch
-                |
-                v
-    Python generator validates input
-          |                 |
-       invalid            valid
-          |                 |
-          v                 v
-    Fail visibly    Generate Markdown summary
-                            |
-                            v
-                 Has the summary changed?
-                    |             |
-                   no            yes
-                    |             |
-                    v             v
-                   Done     Commit only summary
-                            and push to branch
+Metadata push to master OR trusted collaborator labels an issue "sdlc"
+                              |
+                              v
+        Orchestrator delegates the eight stages sequentially
+                              |
+               +--------------+--------------+
+               |                             |
+          Blocked or failed             All stages ready
+               |                             |
+               v                             v
+     Report for human attention    Create PR via safe output
+                                             |
+                                             v
+                                  Human reviews and merges
 ```
 
 For local use, the maintainer runs the generator directly, without GitHub
@@ -62,23 +52,22 @@ Actions.
 - Render only the three selected fields. Other metadata is not copied into the
   document. Maintainers must not put secrets in fields intended for publication.
 - Make output deterministic so repeat runs do not create unnecessary commits.
-- Limit the workflow trigger to pushes that change the metadata file. The
-  automated commit changes only the summary, so it does not trigger another
-  sync run.
-- Grant the workflow repository-contents write permission only, stage only the
-  generated summary, and surface generation and push failures in the run.
+- Restrict the push trigger to metadata changes on `master` and the issue
+  trigger to the `sdlc` label. PRs updating the summary do not change metadata
+  for the metadata story and thus do not cause a sync loop.
+- Give the agent read-only repository permissions; use separate safe-output
+  jobs to create a PR or report a blocker. A human merges the PR.
 - Pin third-party GitHub Actions to reviewed full commit SHAs. Treat branch
   names and metadata as data, not shell code; avoid printing metadata in logs.
 - Keep the generated document separate from manually maintained documentation.
 
 ## Boundaries and operational limitations
 
-- The workflow requires GitHub Actions to be enabled and allowed to write
-  contents. Branch protection, rulesets, or a concurrent branch update can
-  block the push; the workflow reports failure and a maintainer must resolve
-  the cause or rerun it as appropriate.
-- The workflow operates on branches in the repository where it is installed;
-  it does not update fork branches or deleted branches.
+- The workflow requires GitHub Actions, Copilot authentication, and permission
+  for Actions to create pull requests. Branch rules and repository policies
+  may require maintainer action.
+- Shared root documents and concurrent runs may cause PR conflicts. Feature
+  branch metadata changes do not trigger the workflow until merged to `master`.
 - A missing metadata file, including in an otherwise empty checkout, is an
   error rather than a successful empty summary.
 - Jira, Confluence, external APIs, and arbitrary-document synchronization
