@@ -1,0 +1,5 @@
+{
+  "name": "Documentation Sync",
+  "description": "Automatically generates a project summary from metadata.",
+  "version": "1.0.0"
+}
