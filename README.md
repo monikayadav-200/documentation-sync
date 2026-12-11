@@ -64,6 +64,8 @@ summary PR, check that its metadata still matches the current `master` branch.
    [official authentication guide](https://github.github.com/gh-aw/reference/auth/#copilot_github_token).
    Never paste the token into an issue, a file, or chat. Copilot and Actions
    usage may be billed.
+   Keep `copilot-requests: none`: `write` uses organization billing and ignores
+   this secret, so it is not appropriate for a personal repository.
 4. Create an `sdlc` issue label. Only trusted collaborators should apply it:
    issue text is untrusted and must not contain credentials.
 
@@ -87,6 +89,10 @@ and run `gh aw compile agentic-sdlc` after changing the source workflow.
 Review and commit both the Markdown source and generated `.lock.yml`. The
 compiled workflow pins actions and containers; review pin updates before use.
 Compilation alone does not verify live agent delegation or PR creation.
+The workflow disables model routing to test non-routed model selection.
+This does not guarantee support for Auto-only accounts. After changing and
+merging the workflow, remove and reapply an issue's `sdlc` label to run the new
+revision; rerunning an older failed run uses its original workflow revision.
 
 ## Project documents
 
