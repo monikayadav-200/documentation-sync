@@ -13,6 +13,7 @@ permissions:
   issues: read
   copilot-requests: none
 engine: copilot
+model-routing: false
 timeout-minutes: 45
 tools:
   edit:
